@@ -1,7 +1,7 @@
 # Dynamo Python script - Revit 2027 IFC batch export
 # Inputs:
 # IN[0]  Output folder
-# IN[1]  Revit 2027 Parameter Mapping template name; blank = no custom Psets
+# IN[1]  OPTIONAL: Revit 2027 Parameter Mapping template name; blank/unconnected = no custom Psets
 # IN[2]  View names or View objects
 # IN[3]  Output filenames (without .ifc extension)
 # IN[4]  IFC version
@@ -299,7 +299,11 @@ try:
             results.append("SKIPPED: " + view.Name + " (IN[8] disabled this view)")
             continue
 
-        filename = os.path.splitext(str(names[i]).strip())[0]
+        # Preserve dots that are part of the IFC filename.
+        # Remove only a final .ifc extension if the user supplied one.
+        filename = str(names[i]).strip()
+        if filename.lower().endswith(".ifc"):
+            filename = filename[:-4]
         if not filename:
             results.append("FAILED: Empty filename at list position " + str(i))
             continue
